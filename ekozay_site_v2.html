@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ЭкоЗай — учимся сортировать мусор</title>
+<style>
+:root{--green:#58cc02;--dark:#299b00;--ink:#263238;--muted:#6b7c84;--cream:#f7fff0;--line:#e4efd9;--yellow:#ffc928;--blue:#28b8d8;--red:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;background:#f6fbf2;color:var(--ink);font-family:Nunito,"Trebuchet MS",system-ui,sans-serif}
+button{font:inherit;cursor:pointer;border:0} .top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.nav{max-width:1080px;margin:auto;padding:12px 20px;display:flex;align-items:center;gap:18px}.brand{display:flex;align-items:center;gap:9px;font-weight:1000;font-size:22px;color:var(--dark);margin-right:auto}.brand .mark{font-size:30px}.navlink{color:#64747b;font-weight:800;background:none;padding:10px 12px;border-radius:12px}.navlink.active,.navlink:hover{background:#effbe7;color:var(--dark)}.score{background:#fff7d8;border:1px solid #ffe49a;border-radius:14px;padding:8px 12px;font-weight:900;color:#a66d00;white-space:nowrap}
+main{max-width:1080px;margin:26px auto;padding:0 20px}.hero{background:linear-gradient(115deg,#e8ffd9,#f5ffe9 55%,#fff6ce);border:2px solid #d8f2c5;border-radius:28px;padding:28px;display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:18px;overflow:hidden}.eyebrow{color:var(--dark);font-weight:1000;text-transform:uppercase;letter-spacing:1.2px;font-size:12px}.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.04;margin:10px 0 12px;letter-spacing:-1.5px}.hero p{color:#52675a;font-size:17px;line-height:1.55;max-width:520px}.primary{background:var(--green);color:white;font-weight:1000;padding:15px 22px;border-radius:16px;box-shadow:0 5px 0 var(--dark);margin-top:8px}.primary:active,.small:active{transform:translateY(3px);box-shadow:none}.mascot-wrap{display:flex;justify-content:center;align-items:center;min-height:230px}.mascot{width:min(250px,100%);filter:drop-shadow(0 12px 0 #b8e99d);animation:bob 3s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-8px)}}
+.section-title{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:30px 2px 14px}.section-title h2{margin:0;font-size:25px}.section-title span{color:var(--muted);font-weight:700;font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{background:#fff;border:2px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 3px 0 #e3ecdc}.card .emoji{font-size:34px}.card h3{margin:10px 0 6px}.card p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}.small{margin-top:14px;background:#eef9e7;color:var(--dark);font-weight:1000;padding:10px 14px;border-radius:12px;box-shadow:0 3px 0 #d5edc8}.game{background:white;border:2px solid var(--line);border-radius:24px;padding:22px}.game-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.progress{height:12px;background:#edf3e9;border-radius:99px;overflow:hidden;margin:16px 0}.progress>div{height:100%;background:var(--green);width:0;transition:width .25s}.items{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.waste{background:#fff;border:2px solid #e5eee0;border-radius:14px;padding:12px 15px;font-size:17px;font-weight:900;box-shadow:0 3px 0 #e6eee1}.waste:focus,.bin:focus{outline:3px solid #9adf73}.bins{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.bin{border:2px dashed #b8c9b0;border-radius:18px;padding:15px 8px;background:#f9fcf7;text-align:center;min-height:125px;font-weight:1000}.bin .binemoji{font-size:34px;display:block;margin-bottom:5px}.bin small{display:block;color:#748177;font-size:11px;margin-top:4px}.bin.correct{border-color:var(--green);background:#efffe7}.bin.wrong{border-color:var(--red);background:#fff0f0}.feedback{font-weight:900;min-height:26px;margin-top:12px}.reward-row{display:flex;gap:10px;flex-wrap:wrap}.reward{flex:1;min-width:130px;background:#fff;border:2px solid var(--line);border-radius:17px;padding:14px}.reward .emoji{font-size:27px}.reward strong{display:block;margin:5px 0}.reward.locked{opacity:.55;filter:grayscale(.6)}.tip{background:#fff8d9;border:2px solid #ffeb9c;border-radius:18px;padding:16px;margin-top:18px;color:#715b12;line-height:1.5}.footer{text-align:center;color:#839087;padding:35px 10px;font-size:13px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#25352a;color:white;padding:12px 18px;border-radius:14px;display:none;z-index:10;font-weight:800}
+@media(max-width:760px){.nav{gap:5px;padding:10px}.navlink{font-size:12px;padding:8px 7px}.brand{font-size:18px}.hero{grid-template-columns:1fr;padding:22px}.mascot-wrap{min-height:160px}.mascot{width:170px}.cards{grid-template-columns:1fr}.bins{grid-template-columns:repeat(2,1fr)}main{padding:0 13px}.score{font-size:12px;padding:7px}}
+section{scroll-margin-top:120px}.pop{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;z-index:20;width:max-content;max-width:90vw;padding:18px 28px;border-radius:20px;color:#fff;font-weight:1000;font-size:24px;text-align:center;white-space:pre-line;transition:.2s}.pop.show{opacity:1;transform:translate(-50%,-50%) scale(1)}.pop.ok{background:#299b00}.pop.no{background:#d93838}.statement{font-size:21px;font-weight:900;min-height:90px;display:flex;align-items:center;justify-content:center;text-align:center}.answers{display:flex;gap:12px;justify-content:center}.answers button{flex:1;max-width:220px}.memory{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:520px;margin:14px auto}.tile{aspect-ratio:3/4;min-width:0;border-radius:14px;background:var(--green);color:#fff;font-size:28px;font-weight:900;padding:3px;overflow-wrap:anywhere}.tile.open{background:#fff;color:var(--ink);border:2px solid var(--line)}.tile.done{background:#efffe7;border:2px solid var(--green)}.tile small{display:block;font-size:10px}@media(max-width:760px){.nav{flex-wrap:wrap}}@media(prefers-reduced-motion:reduce){.pop,.mascot{transition:none;animation:none}}
+</style>
+</head>
+<body>
+<header class="top"><nav class="nav">
+ <div class="brand"><span class="mark">🐰</span> ЭкоЗай</div>
+ <button class="navlink active" onclick="go('home')">Главная</button>
+ <button class="navlink" onclick="go('game-section')">Сортировка</button>
+ <button class="navlink" onclick="go('quiz-section')">Правда или миф</button>
+ <button class="navlink" onclick="go('pairs-section')">Пары</button>
+ <button class="navlink" onclick="toggleSound(this)" aria-label="Включить или выключить звук">🔊</button>
+ <button class="navlink" onclick="go('rewards')">Награды</button>
+ <div class="score">⭐ <span id="points">0</span> баллов</div>
+</nav></header>
+<main id="home">
+<section class="hero">
+ <div><div class="eyebrow">Экологическая миссия начинается здесь</div><h1>Сортируй мусор.<br>Спасай планету!</h1>
+ <p>Привет! Я ЭкоЗай. Давай научимся сортировать отходы, играть и собирать награды. Каждый правильный выбор помогает природе!</p>
+ <button class="primary" onclick="document.getElementById('game-section').scrollIntoView({behavior:'smooth'})">Начать играть →</button></div>
+ <div class="mascot-wrap">
+ <svg class="mascot" viewBox="0 0 260 260" role="img" aria-label="Зайчик ЭкоЗай">
+ <ellipse cx="91" cy="68" rx="27" ry="65" fill="#fff" stroke="#c7d9c0" stroke-width="5" transform="rotate(-13 91 68)"/><ellipse cx="166" cy="65" rx="27" ry="65" fill="#fff" stroke="#c7d9c0" stroke-width="5" transform="rotate(13 166 65)"/>
+ <ellipse cx="91" cy="69" rx="12" ry="43" fill="#ffb8c5" transform="rotate(-13 91 69)"/><ellipse cx="166" cy="66" rx="12" ry="43" fill="#ffb8c5" transform="rotate(13 166 66)"/>
+ <ellipse cx="130" cy="151" rx="82" ry="82" fill="#fff" stroke="#c7d9c0" stroke-width="5"/>
+ <circle cx="101" cy="140" r="7" fill="#34443b"/><circle cx="159" cy="140" r="7" fill="#34443b"/><ellipse cx="130" cy="158" rx="8" ry="6" fill="#ff9bad"/><path d="M130 164 Q120 178 110 168 M130 164 Q140 178 150 168" fill="none" stroke="#52675a" stroke-width="4" stroke-linecap="round"/>
+ <ellipse cx="79" cy="159" rx="13" ry="7" fill="#ffc4c9"/><ellipse cx="181" cy="159" rx="13" ry="7" fill="#ffc4c9"/>
+ <path d="M74 205 Q130 180 186 205 L178 247 L82 247Z" fill="#58cc02" stroke="#299b00" stroke-width="4"/><path d="M112 218 L130 202 L148 218 L130 235Z" fill="#fff"/><path d="M130 207 L130 230 M118 218 L142 218" stroke="#299b00" stroke-width="4"/>
+ <path d="M60 210 Q36 207 35 228 Q39 244 61 236 M200 210 Q224 207 225 228 Q221 244 199 236" fill="#fff" stroke="#c7d9c0" stroke-width="4"/>
+ <circle cx="205" cy="49" r="16" fill="#ffc928"/><path d="M205 38 L205 60 M194 49 L216 49" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+ </svg>
+ </div>
+</section>
+<div class="section-title"><h2>Учиться легко и интересно</h2><span>Маленькие шаги — большая польза</span></div>
+<section class="cards">
+ <article class="card"><div class="emoji">📚</div><h3>Узнай правила</h3><p>Разберись, какие отходы можно переработать и почему их важно разделять.</p><button class="small" onclick="showTip()">Узнать совет</button></article>
+ <article class="card"><div class="emoji">🗑️</div><h3>Сортируй отходы</h3><p>Выбирай предмет и отправляй его в подходящий контейнер.</p><button class="small" onclick="document.getElementById('game-section').scrollIntoView({behavior:'smooth'})">Играть</button></article>
+ <article class="card"><div class="emoji">🏆</div><h3>Собирай награды</h3><p>Получай баллы за правильные ответы и открывай экологические значки.</p><button class="small" onclick="document.getElementById('rewards').scrollIntoView({behavior:'smooth'})">Мои награды</button></article>
+</section>
+<section id="game-section">
+ <div class="section-title"><h2>🎮 Игра «Эко-сортировка»</h2><span>Выбери предмет, затем контейнер</span></div>
+ <div class="game">
+  <div class="game-head"><strong id="task">Куда отправим этот предмет?</strong><span>Раунд: <b id="round">1</b>/8</span></div>
+  <div class="progress"><div id="bar"></div></div>
+  <div class="items" id="items"></div>
+  <div class="bins">
+   <button class="bin" onclick="chooseBin('paper',this)"><span class="binemoji">📘</span>Бумага<small>газеты, картон</small></button>
+   <button class="bin" onclick="chooseBin('plastic',this)"><span class="binemoji">🧴</span>Пластик<small>бутылки, упаковка</small></button>
+   <button class="bin" onclick="chooseBin('glass',this)"><span class="binemoji">🍾</span>Стекло<small>банки, бутылки</small></button>
+   <button class="bin" onclick="chooseBin('other',this)"><span class="binemoji">🗑️</span>Другое<small>неподходящее для этих групп</small></button>
+  </div>
+  <div class="feedback" id="feedback" aria-live="polite">Нажми на предмет, а затем выбери контейнер.</div>
+  <button class="small" id="next" onclick="nextRound()" style="display:none">Следующий предмет →</button>
+ </div>
+</section>
+<section id="quiz-section">
+ <div class="section-title"><h2>🤔 Правда или миф?</h2><span>Вопрос <b id="qn"></b></span></div>
+ <div class="game"><div class="statement" id="statement"></div>
+  <div class="answers"><button class="small" onclick="reply(true)">👍 Правда</button><button class="small" onclick="reply(false)">👎 Миф</button></div>
+  <div class="feedback" id="qfb" aria-live="polite"></div><button class="small" id="qnext" onclick="nextQ()">Дальше</button></div>
+</section>
+<section id="pairs-section">
+ <div class="section-title"><h2>🧩 Найди пару</h2><span>Предмет + его бак</span></div>
+ <div class="game"><div class="memory" id="memory"></div><div class="feedback" id="mfb" aria-live="polite"></div><button class="small" onclick="newPairs()">Перемешать заново</button></div>
+</section>
+<section id="rewards">
+ <div class="section-title"><h2>🏅 Коллекция наград</h2><span>Зарабатывай баллы в игре</span></div>
+ <div class="reward-row">
+  <div class="reward" id="r1"><div class="emoji">🌱</div><strong>Друг природы</strong><small>За 10 баллов</small></div>
+  <div class="reward locked" id="r2"><div class="emoji">♻️</div><strong>Мастер сортировки</strong><small>За 30 баллов</small></div>
+  <div class="reward locked" id="r3"><div class="emoji">🌍</div><strong>Защитник планеты</strong><small>За 60 баллов</small></div>
+ </div>
+ <div class="tip" id="tip"><b>Совет от ЭкоЗая:</b> Перед тем как выбросить пластиковую бутылку, опустоши её и сожми. Так она займёт меньше места. Правила приёма отходов могут отличаться в разных пунктах переработки.</div>
+</section>
+<div class="footer">🐰 ЭкоЗай — учимся заботиться о планете вместе. Баллы сохраняются на этом устройстве.</div>
+</main>
+<div class="toast" id="toast"></div>
+<div class="pop" id="pop" role="status"></div>
+<script>
+const data=[
+ {name:'Газета',emoji:'📰',type:'paper',why:'Газеты относятся к макулатуре. Сухую и чистую бумагу обычно принимают на переработку.'},
+ {name:'Пластиковая бутылка',emoji:'🧴',type:'plastic',why:'ПЭТ-бутылки часто перерабатывают. Опустоши её и проверь местные правила приёма.'},
+ {name:'Стеклянная банка',emoji:'🫙',type:'glass',why:'Стеклянные банки можно перерабатывать. Не клади в контейнер битое стекло, если это запрещено правилами.'},
+ {name:'Банановая кожура',emoji:'🍌',type:'other',why:'Это органический отход. Для него может быть отдельный контейнер, а если его нет — выбрасывай по местным правилам.'},
+ {name:'Картонная коробка',emoji:'📦',type:'paper',why:'Чистый сухой картон обычно отправляют в контейнер для бумаги.'},
+ {name:'Пластиковый стаканчик',emoji:'🥤',type:'plastic',why:'Пластиковые стаканчики принимают не везде. Смотри маркировку и правила пункта приёма.'},
+ {name:'Стеклянная бутылка',emoji:'🍾',type:'glass',why:'Стеклянные бутылки сортируют отдельно. Не смешивай их с керамикой и зеркалами.'},
+ {name:'Салфетка после еды',emoji:'🧻',type:'other',why:'Грязные салфетки обычно нельзя сдавать вместе с чистой макулатурой.'}
+];
+let index=0,selected=null,done=false,points=0;
+try{points=Number(localStorage.getItem('ecozay_points'))||0}catch(e){}
+const $=id=>document.getElementById(id);
+function updatePoints(){ $('points').textContent=points;try{localStorage.setItem('ecozay_points',points)}catch(e){}$('r1').classList.toggle('locked',points<10);$('r2').classList.toggle('locked',points<30);$('r3').classList.toggle('locked',points<60); }
+function render(){let d=data[index];$('round').textContent=index+1;$('bar').style.width=(index/8*100)+'%';$('items').innerHTML=`<button class="waste" onclick="selectItem(this)">${d.emoji} ${d.name}</button>`;$('feedback').textContent='Нажми на предмет, а затем выбери контейнер.';$('next').style.display='none';document.querySelectorAll('.bin').forEach(b=>b.classList.remove('correct','wrong'));selected=null;done=false;}
+function selectItem(el){if(done)return;selected=el;el.style.borderColor='#58cc02';$('feedback').textContent='Отлично! Теперь выбери подходящий контейнер.';}
+function chooseBin(type,el){if(done)return;if(!selected){$('feedback').textContent='Сначала нажми на предмет!';return;}let d=data[index];if(type===d.type){react(true);done=true;points+=10;updatePoints();el.classList.add('correct');$('feedback').textContent='Верно! +10 баллов. '+d.why;$('next').style.display='inline-block';$('bar').style.width=((index+1)/8*100)+'%';}else{react(false);el.classList.add('wrong');$('feedback').textContent='Не совсем. Попробуй ещё раз — ЭкоЗай верит в тебя!';setTimeout(()=>el.classList.remove('wrong'),650);}}
+function nextRound(){if(index<7){index++;render();}else{$('items').innerHTML='<div style="font-size:20px;font-weight:1000">🎉 Ты прошёл все задания!</div>';$('feedback').textContent='Ты заработал баллы и помог природе. Сыграй ещё раз, чтобы закрепить знания!';$('next').textContent='Играть снова';$('next').onclick=()=>{index=0;$('next').textContent='Следующий предмет →';$('next').onclick=nextRound;render();};$('next').style.display='inline-block';}}
+function showTip(){let tips=['Сортируй только пустую и по возможности чистую упаковку.','Батарейки нельзя выбрасывать в обычный мусор — сдавай их в специальные пункты.','Многоразовая бутылка помогает сократить количество одноразового пластика.'];$('tip').innerHTML='<b>Совет от ЭкоЗая:</b> '+tips[Math.floor(Math.random()*tips.length)];}
+function go(id){document.getElementById(id).scrollIntoView({behavior:'smooth'});document.querySelectorAll('.navlink').forEach(b=>b.classList.remove('active'));event?.target?.classList.add('active');}
+let muted=false,audio,popTimer;
+function sound(ok){if(muted)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();audio.resume();(ok?[523,659,784]:[220,155]).forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*(ok?.1:.18);o.type=ok?'sine':'sawtooth';o.frequency.value=f;g.gain.setValueAtTime(ok?.25:.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.3)})}catch(e){}}
+function toggleSound(b){muted=!muted;b.textContent=muted?'🔇':'🔊'}
+function react(ok){sound(ok);const words=ok?['Молодец!','Отлично!','Супер!']:['Не сдавайся!','Подумай ещё!','Почти получилось!'];$('pop').textContent=(ok?'✅ Правильно!\n':'❌ Неправильно!\n')+words[Math.random()*3|0];$('pop').className='pop show '+(ok?'ok':'no');clearTimeout(popTimer);popTimer=setTimeout(()=>$('pop').classList.remove('show'),1000)}
+const facts=[
+['Стекло можно переплавлять много раз без потери качества.',true,'Поэтому сдавать банки и бутылки очень полезно.'],
+['Батарейки можно выбрасывать в обычное ведро.',false,'Их сдают в специальные пункты приёма.'],
+['Бумагу можно перерабатывать бесконечно.',false,'С каждым разом волокна становятся короче.'],
+['Алюминиевые банки можно перерабатывать.',true,'Из старой банки можно сделать новую.'],
+['Жирная коробка от пиццы — отличная макулатура.',false,'Жир и остатки еды мешают переработке.'],
+['Весь пластик перерабатывается одинаково.',false,'Есть разные виды, смотри на маркировку.'],
+['Из пищевых отходов можно сделать компост.',true,'Компост помогает растениям расти.']];
+let q=0,answered=false;
+function showQ(){answered=false;$('qn').textContent=(q+1)+'/'+facts.length;$('statement').textContent=facts[q][0];$('qfb').textContent='Как думаешь?';$('qnext').style.display='none'}
+function reply(v){if(answered)return;answered=true;const[,truth,why]=facts[q],ok=v===truth;if(ok){points+=10;updatePoints()}react(ok);$('qfb').textContent=(ok?'Верно! +10 баллов. ':'Неверно. ')+why;$('qnext').textContent=q<facts.length-1?'Дальше':'Играть снова';$('qnext').style.display='inline-block'}
+function nextQ(){q=(q+1)%facts.length;showQ()}
+let first=null,busy=false,found=0;
+function newPairs(){first=null;busy=false;found=0;$('mfb').textContent='Открой две карточки. За пару +5 баллов.';
+const bins={paper:['🟦','Бумага'],plastic:['🟨','Пластик'],glass:['🟩','Стекло'],other:['⬛','Другое']};
+const cards=Object.entries(bins).flatMap(([type,[e,n]])=>{const list=data.filter(d=>d.type===type),d=list[Math.random()*list.length|0];return[{type,bin:true,e,n:'Бак: '+n},{type,bin:false,e:d.emoji,n:d.name}]}).sort(()=>Math.random()-.5);
+$('memory').innerHTML='';cards.forEach(c=>{const b=document.createElement('button');b.className='tile';b.textContent='?';b.onclick=()=>flip(b,c);$('memory').append(b)})}
+function flip(b,c){if(busy||b.classList.contains('open'))return;b.classList.add('open');b.innerHTML=c.e+'<small>'+c.n+'</small>';if(!first){first={b,c};return}
+const a=first;first=null;
+if(a.c.type===c.type&&a.c.bin!==c.bin){a.b.classList.add('done');b.classList.add('done');points+=5;updatePoints();react(true);if(++found===4)$('mfb').textContent='Все пары найдены! 🎉'}
+else{busy=true;react(false);setTimeout(()=>{[a.b,b].forEach(x=>{x.classList.remove('open');x.textContent='?'});busy=false},1200)}}
+updatePoints();render();showQ();newPairs();
+</script>
+</body></html>
